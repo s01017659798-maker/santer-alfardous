@@ -63,6 +63,15 @@ jobs:
           for file in /tmp/inline-js/*.js; do node --check "$file"; done
       - name: Build release APK (unsigned)
         run: gradle --no-daemon clean :app:assembleRelease
+      - name: Build installable signed debug APK
+        run: |
+          set -euo pipefail
+          gradle --no-daemon :app:assembleDebug
+          DEBUG_APK=$(find app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)
+          test -n "$DEBUG_APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$DEBUG_APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$DEBUG_APK" | grep -E "^package:|^application-label:"
+          cp "$DEBUG_APK" app-debug-3.8.17-installable.apk
       - name: Align unsigned APK for final signing
         run: |
           set -euo pipefail
@@ -77,6 +86,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: santer-alfardous-3.8.17-release-unsigned-aligned
-          path: app-release-unsigned-aligned.apk
+          path: |
+            app-release-unsigned-aligned.apk
+            app-debug-3.8.17-installable.apk
           if-no-files-found: error
           retention-days: 7
