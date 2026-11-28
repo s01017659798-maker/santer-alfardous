@@ -1,4 +1,5 @@
 name: Build Santer AlFardous Android
+# Trigger corrected 3.8.17 rebuild with teacher identity patch
 on:
   workflow_dispatch:
   push:
