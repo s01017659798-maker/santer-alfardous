@@ -6,6 +6,7 @@ on:
     paths:
       - 'santer-alfardous-3.8.15-project.zip.b64'
       - '.github/workflows/unpack-build.yml'
+      - '.github/patches/apply-3.8.17.py'
 permissions:
   contents: read
   actions: read
@@ -43,6 +44,8 @@ jobs:
           cp -a "$PROJECT_DIR"/. .
           test -f app/src/main/assets/index.html
           test -f app/src/main/java/eg/alfardous/center/MainActivity.java
+      - name: Apply teacher identity and administration contact update
+        run: python3 .github/patches/apply-3.8.17.py
       - name: Run all regression and teacher workflow tests
         run: node --test tests/*.test.cjs
       - name: Check all inline JavaScript
@@ -72,7 +75,7 @@ jobs:
       - name: Upload aligned APK for release signing and installation checks
         uses: actions/upload-artifact@v4
         with:
-          name: santer-alfardous-3.8.15-release-unsigned-aligned
+          name: santer-alfardous-3.8.17-release-unsigned-aligned
           path: app-release-unsigned-aligned.apk
           if-no-files-found: error
           retention-days: 7
