@@ -60,7 +60,7 @@ jobs:
           python3 - <<'PY'
           import re, pathlib
           html = pathlib.Path('app/src/main/assets/index.html').read_text()
-          scripts = re.findall(r'<script\b[^>]*>([\s\S]*?)</script>', html, re.I)
+          scripts = re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>', html, re.I)
           pathlib.Path('/tmp/inline-js').mkdir(exist_ok=True)
           for i, source in enumerate(scripts):
               pathlib.Path(f'/tmp/inline-js/{i}.js').write_text(source)
@@ -78,7 +78,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$DEBUG_APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$DEBUG_APK" | grep -E "^package:|^application-label:"
           cp "$DEBUG_APK" app-debug-3.8.18-installable.apk
-      - name: Align unsigned APK for final signing
+      - name: Align unsigned release APK
         run: |
           set -euo pipefail
           APK=$(find app/build/outputs/apk/release -type f -name '*unsigned.apk' -print -quit)
@@ -88,12 +88,12 @@ jobs:
           fi
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -v 4 "$APK" app-release-unsigned-aligned.apk
           ls -lh app-release-unsigned-aligned.apk
-      - name: Upload aligned APK for release signing and installation checks
+      - name: Upload APKs for signing and install validation
         uses: actions/upload-artifact@v4
         with:
-          name: santer-alfardous-3.8.18-release-unsigned-aligned
+          name: santer-alfardous-3.8.18-build
           path: |
             app-release-unsigned-aligned.apk
-            app-debug-3.8.17-installable.apk
+            app-debug-3.8.18-installable.apk
           if-no-files-found: error
           retention-days: 7
