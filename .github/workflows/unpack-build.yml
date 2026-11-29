@@ -1,13 +1,15 @@
 name: Build Santer AlFardous Android
-# Trigger corrected 3.8.17 rebuild with teacher identity patch
+# Build 3.8.18 with local storage recovery safeguards
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, storage-recovery-3.8.18]
     paths:
       - 'santer-alfardous-3.8.15-project.zip.b64'
       - '.github/workflows/unpack-build.yml'
       - '.github/patches/apply-3.8.17.py'
+      - '.github/patches/apply-3.8.18.py'
+      - '.github/patches/storage-recovery.test.cjs'
 permissions:
   contents: read
   actions: read
@@ -47,6 +49,10 @@ jobs:
           test -f app/src/main/java/eg/alfardous/center/MainActivity.java
       - name: Apply teacher identity and administration contact update
         run: python3 .github/patches/apply-3.8.17.py
+      - name: Apply local storage recovery safeguards
+        run: |
+          python3 .github/patches/apply-3.8.18.py
+          cp .github/patches/storage-recovery.test.cjs tests/storage-recovery.test.cjs
       - name: Run all regression and teacher workflow tests
         run: node --test tests/*.test.cjs
       - name: Check all inline JavaScript
@@ -71,7 +77,7 @@ jobs:
           test -n "$DEBUG_APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$DEBUG_APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$DEBUG_APK" | grep -E "^package:|^application-label:"
-          cp "$DEBUG_APK" app-debug-3.8.17-installable.apk
+          cp "$DEBUG_APK" app-debug-3.8.18-installable.apk
       - name: Align unsigned APK for final signing
         run: |
           set -euo pipefail
@@ -85,7 +91,7 @@ jobs:
       - name: Upload aligned APK for release signing and installation checks
         uses: actions/upload-artifact@v4
         with:
-          name: santer-alfardous-3.8.17-release-unsigned-aligned
+          name: santer-alfardous-3.8.18-release-unsigned-aligned
           path: |
             app-release-unsigned-aligned.apk
             app-debug-3.8.17-installable.apk
